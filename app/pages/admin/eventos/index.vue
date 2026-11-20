@@ -5,7 +5,7 @@ definePageMeta({
   layout: 'admin',
   middleware: 'admin',
   titulo: 'Eventos',
-  descricao: 'A agenda cultural que aparece em /cultura/eventos.',
+  descricao: 'A agenda pública que aparece em /eventos.',
   acao: { rotulo: 'Novo evento', para: '/admin/eventos/novo' },
 })
 useSeoMeta({ title: 'Eventos — Painel Sampa na Ilha', robots: 'noindex, nofollow' })

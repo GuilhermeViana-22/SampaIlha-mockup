@@ -60,6 +60,9 @@ export const MENU_PRINCIPAL: ItemPrincipal[] = [
   // O podcast deixou de ser rascunho: a seção passou a ter cadastro no painel
   // e feed próprio, então entra no menu como qualquer outra.
   { rotulo: 'Podcast', para: '/podcast', icone: 'fas fa-microphone-lines' },
+  // Eventos & Atrações é destino próprio do menu (venda de ingressos), não
+  // submenu de Cultura — ver `/eventos`.
+  { rotulo: 'Eventos & Atrações', para: '/eventos', icone: 'fas fa-calendar-day' },
   {
     categoria: 'cultura',
     filhos: [
@@ -71,7 +74,6 @@ export const MENU_PRINCIPAL: ItemPrincipal[] = [
       // Workshops & Artesanato fora do menu: a página pública está no `ignore`
       // do nuxt.config enquanto não houver conteúdo. O painel continua em
       // /admin/workshops.
-      { rotulo: 'Eventos & Atrações', para: '/cultura/eventos', icone: 'fas fa-calendar-day' },
     ],
   },
   { categoria: 'vagas' },

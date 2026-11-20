@@ -16,7 +16,7 @@ export const filtrosPadraoEvento = (): FiltrosEvento => ({
 })
 
 /**
- * Eventos de /cultura/eventos.
+ * Eventos de /eventos.
  *
  * Fonte única para o site público (leitura) e para o painel (CRUD completo).
  * Como o volume é pequeno — algumas dezenas de eventos por temporada, não

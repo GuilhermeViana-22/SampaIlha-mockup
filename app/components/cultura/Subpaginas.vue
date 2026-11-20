@@ -6,7 +6,7 @@ const frentes = [
   { para: '/cultura/o-projeto', icone: 'fas fa-seedling', titulo: 'O Projeto Sampa na Ilha', texto: 'Conheça o ecossistema cultural, social e educacional do projeto.' },
   { para: '/cultura/grupo-danca', icone: 'fas fa-music', titulo: 'Grupo de Dança', texto: 'O corpo de dança que representa o boi-bumbá em São Paulo.' },
   // Workshops & Artesanato: página pública no `ignore` do nuxt.config por enquanto.
-  { para: '/cultura/eventos', icone: 'fas fa-calendar-day', titulo: 'Eventos & Atrações', texto: 'Calendário de ensaios, mostras e shows com atrações do Amazonas.' },
+  // Eventos & Atrações saiu das frentes de Cultura: item próprio do menu em /eventos.
   { para: '/cultura', icone: 'fas fa-newspaper', titulo: 'Cultura & Arte', texto: 'Cobertura jornalística e histórica da cultura amazônica.' },
 ]
 

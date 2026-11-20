@@ -43,7 +43,7 @@ async function alternarStatus(evento: Evento) {
   }
 
   if (salvo.status === 'publicado') {
-    avisar.sucesso('Evento publicado.', `“${evento.titulo}” já aparece em /cultura/eventos.`)
+    avisar.sucesso('Evento publicado.', `“${evento.titulo}” já aparece em /eventos.`)
   }
   else {
     avisar.sucesso('Evento recolhido.', 'Saiu do site, mas continua guardado no painel.')
@@ -230,7 +230,7 @@ async function confirmarExclusao() {
                 <p class="text-sm text-muted-foreground">
                   {{ eventos.itens.length
                     ? 'Ajuste os filtros acima para ver outros eventos.'
-                    : 'Cadastre o primeiro para a agenda de /cultura/eventos sair do ar em construção.' }}
+                    : 'Cadastre o primeiro para a agenda de /eventos sair do ar em construção.' }}
                 </p>
                 <Button v-if="!eventos.itens.length" as-child size="sm" class="mt-3">
                   <NuxtLink to="/admin/eventos/novo">

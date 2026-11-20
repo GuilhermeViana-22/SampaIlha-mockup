@@ -290,7 +290,7 @@ async function salvar(publicar = false) {
   if (salvo.status === 'publicado') {
     avisar.sucesso(
       criando ? 'Evento criado e publicado.' : 'Alterações salvas e no ar.',
-      'Já aparece em /cultura/eventos.',
+      'Já aparece em /eventos.',
     )
   }
   else {
@@ -322,7 +322,7 @@ async function salvar(publicar = false) {
           <div class="grid gap-2">
             <Label for="slug">Endereço (slug)</Label>
             <div class="flex items-center gap-2">
-              <span class="shrink-0 text-xs text-muted-foreground">/cultura/eventos/</span>
+              <span class="shrink-0 text-xs text-muted-foreground">/eventos/</span>
               <Input
                 id="slug"
                 v-model="form.slug"

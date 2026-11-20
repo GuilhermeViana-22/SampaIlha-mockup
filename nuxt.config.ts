@@ -25,6 +25,15 @@ export default defineNuxtConfig({
     'app/pages/turismo.vue',
   ],
 
+  /**
+   * Eventos & Atrações saiu de /cultura/eventos para /eventos (item próprio do
+   * menu, página única de ingressos). Quem ainda tem o endereço antigo cai
+   * no destino certo.
+   */
+  routeRules: {
+    '/cultura/eventos': { redirect: { to: '/eventos', statusCode: 301 } },
+  },
+
   css: [
     '~/assets/css/tailwind.css',
     '~/assets/css/portal/index.css',

@@ -1,5 +1,5 @@
 /**
- * Eventos da agenda cultural (/cultura/eventos).
+ * Eventos da agenda pública (/eventos).
  *
  * Espelham as oficinas de `workshop.ts` — cartaz, texto e link externo — com o
  * que é próprio da agenda: hora de início e fim, o tipo (`ensaio`, `show`…),
@@ -82,7 +82,7 @@ export type EventoInput =
 
 export const STATUS_EVENTO: { valor: StatusEvento, rotulo: string, descricao: string }[] = [
   { valor: 'rascunho', rotulo: 'Rascunho', descricao: 'Só a redação enxerga; fica fora do site.' },
-  { valor: 'publicado', rotulo: 'Publicado', descricao: 'Aparece em /cultura/eventos.' },
+  { valor: 'publicado', rotulo: 'Publicado', descricao: 'Aparece em /eventos.' },
 ]
 
 export const TIPOS_EVENTO: { valor: TipoEvento, rotulo: string }[] = [
@@ -127,7 +127,7 @@ export const VISIBILIDADE_EVENTO: Record<
   VisibilidadeEvento,
   { rotulo: string, variante: 'default' | 'secondary' | 'outline', ajuda: string }
 > = {
-  no_ar: { rotulo: 'No ar', variante: 'default', ajuda: 'Aparecendo em /cultura/eventos agora.' },
+  no_ar: { rotulo: 'No ar', variante: 'default', ajuda: 'Aparecendo em /eventos agora.' },
   agendado: { rotulo: 'Agendado', variante: 'outline', ajuda: 'Publicado, mas a data de início ainda não chegou.' },
   encerrado: { rotulo: 'Encerrado', variante: 'outline', ajuda: 'Saiu do site sozinho: a data de fim já passou.' },
   rascunho: { rotulo: 'Rascunho', variante: 'secondary', ajuda: 'Só a redação enxerga.' },
