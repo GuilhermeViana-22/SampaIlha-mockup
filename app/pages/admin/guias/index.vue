@@ -1,20 +1,22 @@
 <script setup lang="ts">
-import { FileTextIcon, LoaderCircleIcon } from '@lucide/vue'
+import { FileEditIcon, FileTextIcon, LoaderCircleIcon } from '@lucide/vue'
+import type { GuiaStatus } from '#shared/types/content'
 
 definePageMeta({
   layout: 'admin',
   middleware: 'admin',
   titulo: 'Dicas & Guias',
   descricao: 'Crie, edite, publique e exclua guias do portal.',
+  acao: { rotulo: 'Novo guia', para: '/admin/guias/novo' },
 })
 useSeoMeta({ title: 'Dicas & Guias — Painel Sampa na Ilha', robots: 'noindex, nofollow' })
 
 const guias = useGuiasStore()
 
 const resumo = computed(() => [
-  { rotulo: 'Todos', valor: guias.contagem.total, icone: FileTextIcon },
-  { rotulo: 'Publicados', valor: guias.contagem.publicados, icone: FileTextIcon },
-  { rotulo: 'Rascunhos', valor: guias.contagem.rascunhos, icone: FileTextIcon },
+  { rotulo: 'Todos', valor: guias.contagem.total, icone: FileTextIcon, status: 'todos' as const },
+  { rotulo: 'Publicados', valor: guias.contagem.publicados, icone: FileTextIcon, status: 'publicado' as GuiaStatus },
+  { rotulo: 'Rascunhos', valor: guias.contagem.rascunhos, icone: FileEditIcon, status: 'rascunho' as GuiaStatus },
 ])
 
 onMounted(() => {
@@ -29,7 +31,9 @@ onMounted(() => {
         v-for="item in resumo"
         :key="item.rotulo"
         type="button"
-        class="flex items-center gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-primary/40"
+        class="flex items-center gap-3 rounded-xl border bg-card p-4 text-left transition-colors"
+        :class="guias.filtros.status === item.status ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-primary/40'"
+        @click="guias.filtros.status = item.status"
       >
         <component :is="item.icone" class="size-5 text-primary" />
         <div>

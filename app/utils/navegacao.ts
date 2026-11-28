@@ -96,7 +96,9 @@ export const MENU_ADMIN: ItemMenuAdmin[] = [
   { rotulo: 'Avisos', para: '/admin/avisos', icone: 'Megaphone', soChefe: true },
   // Cadastrar e tirar banner do ar é decisão comercial: a API só aceita de
   // quem administra o portal, e o menu segue a mesma régua.
-  { rotulo: 'Publicidade', para: '/admin/publicidade', icone: 'Image', soChefe: true },
+  // Path /admin/anuncios: /admin/publicidade era barrado por adblockers
+  // (ERR_BLOCKED_BY_CLIENT nos chunks Vite).
+  { rotulo: 'Publicidade', para: '/admin/anuncios', icone: 'Image', soChefe: true },
   { rotulo: 'Podcast', para: '/admin/podcast', icone: 'Mic' },
   { rotulo: 'Vagas', para: '/admin/vagas', icone: 'Briefcase' },
   { rotulo: 'Workshops', para: '/admin/workshops', icone: 'GraduationCap' },

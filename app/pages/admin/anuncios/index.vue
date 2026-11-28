@@ -5,6 +5,10 @@ import type { Publicidade } from '#shared/types/content'
 /**
  * Publicidade — os banners da coluna lateral do portal.
  *
+ * A rota vive em `/admin/anuncios` de propósito: o path antigo
+ * (`/admin/publicidade`) e os chunks Vite com esse nome caem em filtros de
+ * adblock (`ERR_BLOCKED_BY_CLIENT`) e a página não carrega.
+ *
  * A regra que a tela toda serve: **espaço publicitário vazio não aparece**.
  * Sem nenhum anúncio no ar, o portal não desenha card de publicidade nenhum —
  * e é por isso que o estado vazio daqui explica isso em vez de convidar a
@@ -18,6 +22,12 @@ definePageMeta({
   acao: null,
 })
 useSeoMeta({ title: 'Publicidade — Painel Sampa na Ilha', robots: 'noindex, nofollow' })
+
+const auth = useAuthStore()
+
+if (!auth.ehChefe) {
+  throw createError({ statusCode: 403, statusMessage: 'Só o editor-chefe gere a publicidade.', fatal: true })
+}
 
 const anuncios = ref<Publicidade[]>([])
 const carregando = ref(true)

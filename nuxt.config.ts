@@ -26,12 +26,14 @@ export default defineNuxtConfig({
   ],
 
   /**
-   * Eventos & Atrações saiu de /cultura/eventos para /eventos (item próprio do
-   * menu, página única de ingressos). Quem ainda tem o endereço antigo cai
-   * no destino certo.
+   * Redirects de rotas antigas.
+   * - Eventos: saiu de /cultura/eventos para /eventos.
+   * - Publicidade no painel: /admin/publicidade virava ERR_BLOCKED_BY_CLIENT
+   *   em adblockers; a tela vive em /admin/anuncios.
    */
   routeRules: {
     '/cultura/eventos': { redirect: { to: '/eventos', statusCode: 301 } },
+    '/admin/publicidade': { redirect: { to: '/admin/anuncios', statusCode: 301 } },
   },
 
   css: [
