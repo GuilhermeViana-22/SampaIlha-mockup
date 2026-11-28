@@ -26,6 +26,8 @@ export interface ApiPost {
   icon: string
   cover: string
   image_url: string | null
+  youtube_url?: string | null
+  youtube_embed_url?: string | null
   featured: boolean
   tags: string[]
   reading_time: number
@@ -84,6 +86,9 @@ export function paraPost(api: ApiPost): Post {
     capa: api.cover as CapaGradiente,
     imagemUrl: foto,
     imagens,
+    urlYoutube: api.youtube_url ?? null,
+    // Embed não passa por urlAbsoluta: aponta para youtube.com, não para os uploads.
+    urlEmbedYoutube: api.youtube_embed_url ?? null,
     destaque: api.featured,
     tags: api.tags,
     leituras: api.views,
@@ -123,6 +128,7 @@ export function paraPayloadApi(dados: Record<string, any>): Record<string, unkno
     icone: 'icon',
     capa: 'cover',
     imagemUrl: 'image_url',
+    urlYoutube: 'youtube_url',
     destaque: 'featured',
     tags: 'tags',
     tempoLeitura: 'reading_time',

@@ -27,6 +27,7 @@ function estadoInicial(): CamposFormulario {
     icone: props.guia?.icone ?? 'fas fa-lightbulb',
     capa: props.guia?.capa ?? 'bg-1',
     imagemUrl: props.guia?.imagemUrl ?? null,
+    urlYoutube: props.guia?.urlYoutube ?? null,
     destaque: props.guia?.destaque ?? false,
     tags: [...(props.guia?.tags ?? [])],
     tempoLeitura: props.guia?.tempoLeitura ?? 3,
@@ -223,6 +224,19 @@ function cancelar() {
               />
               <p class="mt-1 text-xs text-muted-foreground">
                 {{ palavras }} palavras · ~{{ Math.ceil(palavras / 200) }} min de leitura
+              </p>
+            </div>
+            <div>
+              <Label for="url-youtube">Vídeo do YouTube (opcional)</Label>
+              <Input
+                id="url-youtube"
+                v-model="form.urlYoutube"
+                type="url"
+                class="mt-2"
+                placeholder="https://www.youtube.com/watch?v=… ou https://youtu.be/…"
+              />
+              <p class="mt-1 text-xs text-muted-foreground">
+                Cole o link de compartilhar. O player aparece abaixo do texto na página do guia.
               </p>
             </div>
           </CardContent>

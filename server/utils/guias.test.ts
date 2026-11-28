@@ -79,6 +79,16 @@ describe('paraGuia', () => {
     expect(paraGuia(apiGuia({ status: 'rascunho' })).status).toBe('rascunho')
     expect(paraGuia(apiGuia({ status: 'agendado' as ApiPost['status'] })).status).toBe('agendado')
   })
+
+  it('repassa o link e o embed do YouTube montados pela API', () => {
+    const guia = paraGuia(apiGuia({
+      youtube_url: 'https://youtu.be/dQw4w9WgXcQ',
+      youtube_embed_url: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    }))
+
+    expect(guia.urlYoutube).toBe('https://youtu.be/dQw4w9WgXcQ')
+    expect(guia.urlEmbedYoutube).toBe('https://www.youtube.com/embed/dQw4w9WgXcQ')
+  })
 })
 
 describe('paraPayloadGuia', () => {
@@ -97,6 +107,7 @@ describe('paraPayloadGuia', () => {
       autor: 'Redação',
       icone: 'fas fa-lightbulb',
       capa: 'bg-1',
+      urlYoutube: 'https://youtu.be/dQw4w9WgXcQ',
       destaque: false,
       tags: ['a'],
       tempoLeitura: 4,
@@ -114,6 +125,7 @@ describe('paraPayloadGuia', () => {
       author_name: 'Redação',
       icon: 'fas fa-lightbulb',
       cover: 'bg-1',
+      youtube_url: 'https://youtu.be/dQw4w9WgXcQ',
       featured: false,
       tags: ['a'],
       reading_time: 4,

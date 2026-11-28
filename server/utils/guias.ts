@@ -35,6 +35,8 @@ export function paraGuia(api: ApiPost): Guia {
     icone: post.icone,
     capa: post.capa,
     imagemUrl: post.imagemUrl,
+    urlYoutube: post.urlYoutube,
+    urlEmbedYoutube: post.urlEmbedYoutube,
     destaque: post.destaque,
     tags: post.tags,
     leituras: post.leituras,

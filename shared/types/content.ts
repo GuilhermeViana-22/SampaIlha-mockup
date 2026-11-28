@@ -57,6 +57,10 @@ export interface Post {
   imagemUrl: string | null
   /** Galeria de fotos da matéria. */
   imagens: PostImagem[]
+  /** Link colado do YouTube (opcional). */
+  urlYoutube: string | null
+  /** src do iframe, montado pela API a partir de `urlYoutube`. */
+  urlEmbedYoutube: string | null
   destaque: boolean
   tags: string[]
   leituras: number
@@ -80,7 +84,7 @@ export interface PostImagem {
 }
 
 /** Campos aceitos ao criar/editar um post pelo dashboard. */
-export type PostInput = Omit<Post, 'id' | 'atualizadoEm' | 'leituras'> &
+export type PostInput = Omit<Post, 'id' | 'atualizadoEm' | 'leituras' | 'urlEmbedYoutube'> &
   Partial<Pick<Post, 'leituras'>>
 
 /**
@@ -197,6 +201,8 @@ export interface Guia {
   icone: string
   capa: CapaGradiente
   imagemUrl: string | null
+  urlYoutube: string | null
+  urlEmbedYoutube: string | null
   destaque: boolean
   tags: string[]
   status: GuiaStatus
@@ -208,7 +214,7 @@ export interface Guia {
 }
 
 /** Campos aceitos ao criar/editar um guia pelo dashboard. */
-export type GuiaInput = Omit<Guia, 'id' | 'atualizadoEm' | 'leituras' | 'caminho' | 'categoriaNome'> &
+export type GuiaInput = Omit<Guia, 'id' | 'atualizadoEm' | 'leituras' | 'caminho' | 'categoriaNome' | 'urlEmbedYoutube'> &
   Partial<Pick<Guia, 'leituras'>>
 
 export interface Regiao {
