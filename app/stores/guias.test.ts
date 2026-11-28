@@ -25,6 +25,8 @@ function guia(sobrescreve: Partial<Guia> = {}): Guia {
     icone: 'fas fa-lightbulb',
     capa: 'bg-3',
     imagemUrl: null,
+    urlYoutube: null,
+    urlEmbedYoutube: null,
     destaque: false,
     tags: ['turismo'],
     leituras: 142,

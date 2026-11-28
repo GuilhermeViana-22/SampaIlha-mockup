@@ -30,6 +30,7 @@ function estadoInicial(): CamposFormulario {
     icone: props.post?.icone ?? 'fas fa-newspaper',
     capa: props.post?.capa ?? 'bg-1',
     imagemUrl: props.post?.imagemUrl ?? null,
+    urlYoutube: props.post?.urlYoutube ?? null,
     destaque: props.post?.destaque ?? false,
     tags: [...(props.post?.tags ?? [])],
     tempoLeitura: props.post?.tempoLeitura ?? 3,
@@ -151,6 +152,7 @@ const previa = computed<Post>(() => ({
   id: props.post?.id ?? 'previa',
   leituras: props.post?.leituras ?? 0,
   atualizadoEm: new Date().toISOString(),
+  urlEmbedYoutube: props.post?.urlEmbedYoutube ?? null,
   categoriaNome: portal.categoria(form.categoria)?.nome ?? form.categoria,
   categoriaIcone: portal.categoria(form.categoria)?.icone ?? 'fas fa-tag',
   categoriaCor: portal.categoria(form.categoria)?.cor ?? 'blue',
@@ -225,6 +227,19 @@ const previa = computed<Post>(() => ({
               <template v-if="!post">
                 O envio de imagens fica disponível depois de salvar o conteúdo pela primeira vez.
               </template>
+            </p>
+          </div>
+
+          <div class="grid gap-2">
+            <Label for="url-youtube">Vídeo do YouTube (opcional)</Label>
+            <Input
+              id="url-youtube"
+              v-model="form.urlYoutube"
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=… ou https://youtu.be/…"
+            />
+            <p class="text-xs text-muted-foreground">
+              Cole o link de compartilhar. O player aparece abaixo do texto na página da matéria.
             </p>
           </div>
         </CardContent>

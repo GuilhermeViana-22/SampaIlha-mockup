@@ -56,6 +56,12 @@ const fotoDaCapa = computed(() => {
     <!-- eslint-disable-next-line vue/no-v-html -- HTML do editor, já filtrado na API ao salvar -->
     <div class="post-conteudo" v-html="corpo" />
 
+    <ComumEmbedYoutube
+      v-if="post.urlEmbedYoutube"
+      :embed-url="post.urlEmbedYoutube"
+      :titulo="post.titulo"
+    />
+
     <div v-if="post.tags.length" class="post-tags">
       <NuxtLink v-for="tag in post.tags" :key="tag" class="tag" :to="{ path: '/busca', query: { q: tag } }">
         <i class="fas fa-hashtag" /> {{ tag }}
