@@ -14,9 +14,20 @@ const corpo = computed(() => corpoDoPost(props.post.conteudo))
  * ele, uma matéria com várias fotos mostraria sob a capa o crédito da
  * primeira da lista — que é justamente o erro que ninguém percebe na revisão.
  */
+/** Compara só o caminho: a capa pode vir absoluta e a galeria relativa (ou o contrário). */
+function mesmaUrl(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return false
+  if (a === b) return true
+  const caminho = (url: string) => {
+    try { return new URL(url, 'http://local').pathname }
+    catch { return url }
+  }
+  return caminho(a) === caminho(b)
+}
+
 const fotoDaCapa = computed(() => {
   const imagens = props.post.imagens ?? []
-  return imagens.find(imagem => imagem.url === props.post.imagemUrl)
+  return imagens.find(imagem => mesmaUrl(imagem.url, props.post.imagemUrl))
     ?? imagens.find(imagem => imagem.capa)
     ?? null
 })
@@ -53,14 +64,14 @@ const fotoDaCapa = computed(() => {
       {{ post.resumo }}
     </blockquote>
 
-    <!-- eslint-disable-next-line vue/no-v-html -- HTML do editor, já filtrado na API ao salvar -->
-    <div class="post-conteudo" v-html="corpo" />
-
     <ComumEmbedYoutube
       v-if="post.urlEmbedYoutube"
       :embed-url="post.urlEmbedYoutube"
       :titulo="post.titulo"
     />
+
+    <!-- eslint-disable-next-line vue/no-v-html -- HTML do editor, já filtrado na API ao salvar -->
+    <div class="post-conteudo" v-html="corpo" />
 
     <div v-if="post.tags.length" class="post-tags">
       <NuxtLink v-for="tag in post.tags" :key="tag" class="tag" :to="{ path: '/busca', query: { q: tag } }">

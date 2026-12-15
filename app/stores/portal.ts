@@ -16,6 +16,9 @@ export const usePortalStore = defineStore('portal', () => {
 
   const categoriasDoMenu = computed(() => categorias.value.filter(c => c.destaqueNoMenu))
 
+  /** Editorias que não estão no topo — alimentam o menu “Mais” da barra. */
+  const categoriasForaDoMenu = computed(() => categorias.value.filter(c => !c.destaqueNoMenu))
+
   /**
    * Busca a taxonomia na API. Roda no SSR (plugin) e o estado viaja no payload
    * do Nuxt, então o cliente hidrata sem uma segunda chamada.
@@ -70,7 +73,7 @@ export const usePortalStore = defineStore('portal', () => {
   }
 
   return {
-    categorias, regioes, carregada, categoriasDoMenu,
+    categorias, regioes, carregada, categoriasDoMenu, categoriasForaDoMenu,
     menuAberto, buscaAberta, termoBusca,
     carregarTaxonomia, categoria, regiao, nomeDaCategoria,
     alternarMenu, fecharMenu, alternarBusca, buscar,

@@ -25,11 +25,6 @@ useSeoMeta({
     <div class="container">
       <div class="layout">
         <main class="page-content">
-          <ComumAviso>
-            <strong>Página em construção:</strong> em breve, esta seção vai reunir a compra de
-            ingressos, a confirmação de presença e as fotos dos eventos.
-          </ComumAviso>
-
           <ComumCabecalhoSecao titulo="Próximos eventos" />
           <CulturaAgenda :limite="8" vazio="Nenhum evento confirmado na agenda ainda." />
         </main>

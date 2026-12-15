@@ -32,19 +32,15 @@
      dependendo de a foto ser a de cima ou uma do meio do texto. */
   .post-body figcaption { font-size: .82rem; line-height: 1.45; color: var(--cinza-4); text-align: center; margin-top: 8px; }
 
-  /* Legenda e crédito na mesma linha, alinhados pelo baseline.
-     Empilhados, o crédito ganhava peso de segunda legenda e afastava o texto
-     da matéria da foto sem precisar. Lado a lado eles leem como uma linha só
-     de apoio — e o `baseline` é o que faz os dois tamanhos de letra assentarem
-     na mesma régua, coisa que `center` não dá. Quebra em duas linhas quando
-     não couber, seguindo centralizado. */
+  /* Legenda e crédito na mesma linha. Lado a lado leem como apoio da foto;
+     quebram em duas linhas quando não couber, seguindo centralizado. */
   .post-body .foto-texto {
     display: flex; flex-wrap: wrap;
     align-items: baseline; justify-content: center;
     column-gap: 8px; row-gap: 2px;
   }
-  /* O crédito continua um degrau menor: é subordinado à legenda, não par dela. */
-  .post-body .foto-texto__credito { font-size: .72rem; color: var(--cinza-3); }
+  /* Mesmo tamanho da legenda; só a cor distingue o crédito. */
+  .post-body .foto-texto__credito { font-size: inherit; color: var(--cinza-3); }
   /* Separador só quando há crédito depois — sem ele os dois textos viram uma
      frase só ("Praia ao entardecer Divulgação"). Ele fica preso ao fim da
      legenda, e não na frente do crédito: assim, quando a linha quebra no
@@ -67,9 +63,9 @@
   .post-body th, .post-body td { border: 1px solid var(--cinza-2); padding: 8px 10px; text-align: left; }
   .post-body th { background: var(--cinza-1); font-weight: 700; }
 
-  /* Vídeo opcional sob o texto — mesma proporção 16:9 do player do podcast. */
+  /* Vídeo opcional acima do texto — mesma proporção 16:9 do player do podcast. */
   .post-youtube {
-    margin: 28px 0 8px;
+    margin: 8px 0 28px;
     line-height: 0;
     background: var(--cinza-1);
     border-radius: 8px;

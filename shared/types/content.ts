@@ -201,6 +201,8 @@ export interface Guia {
   icone: string
   capa: CapaGradiente
   imagemUrl: string | null
+  /** Galeria/capa enviada pelo painel (mesmo contrato das matérias). */
+  imagens: PostImagem[]
   urlYoutube: string | null
   urlEmbedYoutube: string | null
   destaque: boolean
@@ -214,7 +216,7 @@ export interface Guia {
 }
 
 /** Campos aceitos ao criar/editar um guia pelo dashboard. */
-export type GuiaInput = Omit<Guia, 'id' | 'atualizadoEm' | 'leituras' | 'caminho' | 'categoriaNome' | 'urlEmbedYoutube'> &
+export type GuiaInput = Omit<Guia, 'id' | 'atualizadoEm' | 'leituras' | 'caminho' | 'categoriaNome' | 'urlEmbedYoutube' | 'imagens'> &
   Partial<Pick<Guia, 'leituras'>>
 
 export interface Regiao {
