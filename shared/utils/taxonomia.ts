@@ -13,6 +13,23 @@
  */
 export const MAX_CATEGORIAS_NO_TOPO = 8
 
+/**
+ * Cores do selo de editoria (mesmas classes `badge--*` do portal).
+ *
+ * O valor vai para o banco; o hex é só para o painel mostrar a cor de verdade
+ * — com o nome em inglês (“blue”) a redação não via diferença ao escolher.
+ */
+export const CORES_SELO = [
+  // Hex alinhado às variáveis do portal (`badge--*` em layout.css / base.css).
+  { valor: 'blue', rotulo: 'Verde portal', hex: '#0c560b' },
+  { valor: 'cyan', rotulo: 'Dourado claro', hex: '#d9a441' },
+  { valor: 'red', rotulo: 'Vermelho', hex: '#e63946' },
+  { valor: 'green', rotulo: 'Verde vivo', hex: '#2dc653' },
+  { valor: 'purple', rotulo: 'Roxo', hex: '#7b2d8b' },
+  { valor: 'gold', rotulo: 'Âmbar', hex: '#e6a817' },
+  { valor: 'gray', rotulo: 'Cinza', hex: '#6c757d' },
+] as const
+
 /** Rótulos legíveis dos tipos de conteúdo (notícia, dica, informação). */
 export const TIPOS_CONTEUDO = [
   { valor: 'noticia', rotulo: 'Notícia', plural: 'Notícias', icone: 'fas fa-newspaper', descricao: 'Matérias jornalísticas do portal.' },

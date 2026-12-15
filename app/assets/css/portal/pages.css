@@ -105,6 +105,13 @@
     background: var(--branco); border-radius: var(--raio); box-shadow: var(--sombra-sm);
     padding: 16px 20px; display: flex; gap: 18px; align-items: center;
   }
+  .schedule-item--link {
+    color: inherit; text-decoration: none; transition: box-shadow .15s ease, transform .15s ease;
+  }
+  .schedule-item--link:hover {
+    box-shadow: var(--sombra-md, 0 4px 14px rgba(0,0,0,.08));
+  }
+  .schedule-item--link:hover h4 { color: var(--azul); }
   .schedule-item__date {
     background: var(--azul-leve); color: var(--azul); font-weight: 700;
     border-radius: 8px; padding: 10px 14px; text-align: center; flex-shrink: 0; font-size: .8rem;

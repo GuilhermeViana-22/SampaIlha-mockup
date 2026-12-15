@@ -2,7 +2,7 @@
 import {
   ArrowLeftIcon, ExternalLinkIcon, LoaderCircleIcon, SaveIcon, XIcon,
 } from '@lucide/vue'
-import type { CapaGradiente, Guia, GuiaInput } from '#shared/types/content'
+import type { CapaGradiente, Guia, GuiaInput, PostImagem } from '#shared/types/content'
 
 /** Campos que o formulário edita — o resto (id, leituras, datas) é do servidor. */
 type CamposFormulario = Omit<GuiaInput, 'caminho' | 'categoriaNome'>
@@ -37,6 +37,11 @@ function estadoInicial(): CamposFormulario {
 
 const form = reactive<CamposFormulario>(estadoInicial())
 const novaTag = ref('')
+/** Capa enviada (com id) — para editar legenda/crédito sem a galeria inteira. */
+const fotoCapa = ref<PostImagem | null>(
+  props.guia?.imagens.find(foto => foto.capa || foto.url === props.guia?.imagemUrl) ?? null,
+)
+const blocoCapa = ref<{ enviarPendente: (guiaId: string) => Promise<void> } | null>(null)
 const slugManual = ref(!!props.guia)
 const dataPublicacao = ref(paraInputDataHora(form.publicadoEm))
 
@@ -117,8 +122,8 @@ async function salvar(publicar = false) {
     avisar.sucesso('Guia salvo.', 'As alterações foram guardadas no painel.')
   }
 
-  // Redireciona para a página de edição na criação
   if (!edicao.value) {
+    await blocoCapa.value?.enviarPendente(salvo.id)
     await navigateTo(`/admin/guias/${salvo.id}`)
   }
 }
@@ -215,18 +220,6 @@ function cancelar() {
               </p>
             </div>
             <div>
-              <Label for="conteudo">Conteúdo *</Label>
-              <Textarea
-                id="conteudo"
-                v-model="form.conteudo"
-                placeholder="Escreva o conteúdo do guia aqui..."
-                class="mt-2 min-h-[400px]"
-              />
-              <p class="mt-1 text-xs text-muted-foreground">
-                {{ palavras }} palavras · ~{{ Math.ceil(palavras / 200) }} min de leitura
-              </p>
-            </div>
-            <div>
               <Label for="url-youtube">Vídeo do YouTube (opcional)</Label>
               <Input
                 id="url-youtube"
@@ -236,7 +229,19 @@ function cancelar() {
                 placeholder="https://www.youtube.com/watch?v=… ou https://youtu.be/…"
               />
               <p class="mt-1 text-xs text-muted-foreground">
-                Cole o link de compartilhar. O player aparece abaixo do texto na página do guia.
+                Cole o link de compartilhar. O player aparece acima do texto na página do guia.
+              </p>
+            </div>
+            <div>
+              <Label for="conteudo">Conteúdo *</Label>
+              <Textarea
+                id="conteudo"
+                v-model="form.conteudo"
+                placeholder="Escreva o conteúdo do guia aqui..."
+                class="mt-2 min-h-[400px]"
+              />
+              <p class="mt-1 text-xs text-muted-foreground">
+                {{ palavras }} palavras · ~{{ Math.ceil(palavras / 200) }} min de leitura
               </p>
             </div>
           </CardContent>
@@ -394,24 +399,12 @@ function cancelar() {
           </CardContent>
         </Card>
 
-        <!-- URL da imagem (opcional) -->
-        <Card>
-          <CardContent class="space-y-4 p-6">
-            <div>
-              <Label for="imagem-url">URL da imagem (opcional)</Label>
-              <Input
-                id="imagem-url"
-                :model-value="form.imagemUrl ?? ''"
-                @update:model-value="form.imagemUrl = ($event as string) || null"
-                placeholder="https://..."
-                class="mt-2"
-              />
-              <p class="mt-1 text-xs text-muted-foreground">
-                Se não informado, usa o gradiente e ícone selecionados.
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+        <AdminGuiasCapa
+          ref="blocoCapa"
+          v-model:imagem-url="form.imagemUrl"
+          v-model:foto-capa="fotoCapa"
+          :guia-id="guia?.id"
+        />
       </div>
     </div>
   </div>

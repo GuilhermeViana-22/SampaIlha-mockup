@@ -2,11 +2,12 @@
 /**
  * Faixa de editorias sob o cabeçalho.
  *
- * Desktop: uma linha só. Até 8 editorias “no topo” + menu “Mais” com o resto.
- * Mobile: trilho horizontal com sombra/setas — as pastilhas não somem sem aviso.
+ * Desktop: uma linha só — até 8 “no topo” + menu “Mais” com o resto.
+ * Mobile: trilho com scroll de todas as categorias (topo + demais); sem “Mais”,
+ * porque o dropdown era cortado pelo overflow do trilho.
  *
  * Se o banco ainda tiver mais de 8 com destaque (legado), só as primeiras 8
- * ficam visíveis; o excedente cai em “Mais” até o chefe liberar vagas.
+ * contam como topo; o excedente entra no “Mais” (desktop) ou no trilho (mobile).
  */
 import { MAX_CATEGORIAS_NO_TOPO } from '#shared/utils/taxonomia'
 
@@ -20,7 +21,7 @@ const maisAberto = ref(false)
 
 const noTopo = computed(() => portal.categoriasDoMenu.slice(0, MAX_CATEGORIAS_NO_TOPO))
 
-/** Tudo que não está nas pastilhas do topo — fora do destaque ou além do limite. */
+/** Fora das pastilhas do topo — fora do destaque ou além do limite de 8. */
 const noMais = computed(() => {
   const visiveis = new Set(noTopo.value.map(c => c.slug))
   return portal.categorias.filter(c => !visiveis.has(c.slug))
@@ -120,6 +121,19 @@ watch(() => portal.categorias.length, () => nextTick(() => { medir(); mostrarAti
         <i :class="categoria.icone" /> {{ categoria.nome }}
       </NuxtLink>
 
+      <!-- Mobile: as demais entram no trilho. Desktop: escondidas (vão no “Mais”). -->
+      <NuxtLink
+        v-for="categoria in noMais"
+        :key="`extra-${categoria.slug}`"
+        class="cat-link cat-link--extra"
+        :class="{ active: categoriaAtiva(categoria.slug) }"
+        :aria-current="categoriaAtiva(categoria.slug) ? 'page' : undefined"
+        :to="rotaDaCategoria(categoria.slug)"
+      >
+        <i :class="categoria.icone" /> {{ categoria.nome }}
+      </NuxtLink>
+
+      <!-- Desktop: “Mais”. No mobile some — o trilho já lista tudo. -->
       <div
         v-if="noMais.length"
         class="cat-mais"

@@ -29,7 +29,12 @@ const lista = computed(() => (props.itens ?? data.value.itens).slice(0, props.li
 <template>
   <div>
     <div v-if="lista.length" class="schedule">
-      <div v-for="item in lista" :key="item.id ?? item.titulo" class="schedule-item">
+      <NuxtLink
+        v-for="item in lista"
+        :key="item.id ?? item.titulo"
+        :to="item.caminho"
+        class="schedule-item schedule-item--link"
+      >
         <div class="schedule-item__date">
           {{ item.mes }}<strong>{{ item.dia }}</strong>
         </div>
@@ -55,7 +60,7 @@ const lista = computed(() => (props.itens ?? data.value.itens).slice(0, props.li
             <i class="fas fa-map-marker-alt" /> {{ item.local }}
           </p>
         </div>
-      </div>
+      </NuxtLink>
     </div>
 
     <ComumEstadoVazio v-else :titulo="vazio" icone="fas fa-calendar-alt" />

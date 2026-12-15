@@ -219,6 +219,9 @@
   .cat-mais__item:hover,
   .cat-mais__item.active { background: var(--azul-leve); color: var(--azul); }
 
+  /* Extras do trilho: só no mobile. No desktop elas ficam no “Mais”. */
+  .cat-link--extra { display: none; }
+
   @media (max-width: 1024px) {
     .cat-nav__inner {
       overflow-x: auto;
@@ -230,8 +233,10 @@
       -webkit-overflow-scrolling: touch;
     }
     .cat-nav__inner::-webkit-scrollbar { display: none; }
-    .cat-nav .cat-link,
-    .cat-nav .cat-mais { flex: 0 0 auto; scroll-snap-align: start; }
+    .cat-nav .cat-link { flex: 0 0 auto; scroll-snap-align: start; }
+
+    .cat-link--extra { display: flex; }
+    .cat-mais { display: none; }
 
     @media (hover: hover) and (pointer: fine) {
       .cat-nav__seta { display: flex; opacity: 0; pointer-events: none; }

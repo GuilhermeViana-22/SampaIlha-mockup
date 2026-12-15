@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { LoaderCircleIcon, PlusIcon, TagsIcon, Trash2Icon } from '@lucide/vue'
+import { LoaderCircleIcon, PencilIcon, PlusIcon, SaveIcon, TagsIcon, Trash2Icon, XIcon } from '@lucide/vue'
 import type { BadgeCor, Categoria } from '#shared/types/content'
-import { ICONES, MAX_CATEGORIAS_NO_TOPO } from '#shared/utils/taxonomia'
+import { CORES_SELO, ICONES, MAX_CATEGORIAS_NO_TOPO } from '#shared/utils/taxonomia'
 
 definePageMeta({
   layout: 'admin',
@@ -21,46 +21,98 @@ if (!auth.ehChefe) {
 
 await portal.carregarTaxonomia()
 
+type CamposFormulario = {
+  nome: string
+  icone: string
+  cor: BadgeCor
+  descricao: string
+  destaqueNoMenu: boolean
+}
+
 const abrindo = ref(false)
 const salvando = ref(false)
+/** Quando preenchido, o formulário edita essa categoria em vez de criar. */
+const editando = ref<Categoria | null>(null)
+
 const topoCheio = computed(() => portal.categoriasDoMenu.length >= MAX_CATEGORIAS_NO_TOPO)
 
-const nova = reactive({
+const form = reactive<CamposFormulario>({
   nome: '',
   icone: 'fas fa-newspaper',
-  cor: 'blue' as BadgeCor,
+  cor: 'blue',
   descricao: '',
   destaqueNoMenu: true,
 })
 
-const CORES: BadgeCor[] = ['blue', 'cyan', 'red', 'green', 'purple', 'gold', 'gray']
+const podeSalvar = computed(() => form.nome.trim().length >= 2)
 
-const podeCriar = computed(() => nova.nome.trim().length >= 2)
+const tituloFormulario = computed(() =>
+  editando.value ? `Editar “${editando.value.nome}”` : 'Nova categoria',
+)
 
-/** Com a barra cheia, a nova categoria nasce fora do topo (cai em “Mais”). */
-watch(abrindo, (aberto) => {
-  if (aberto) nova.destaqueNoMenu = !topoCheio.value
-})
-
-/** Prévia do slug: é o que vai virar /categoria/<slug> no site. */
+/** Prévia do slug só na criação — na edição o endereço já existe e não muda. */
 const slugPrevisto = computed(() =>
-  nova.nome.trim().toLowerCase()
+  form.nome.trim().toLowerCase()
     .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, ''))
 
-/**
- * Cria a categoria e recarrega a taxonomia.
- *
- * O formulário só é limpo depois de a API confirmar — um nome repetido faria a
- * redação redigitar tudo se a limpeza viesse antes. A recarga forçada é o que
- * traz o slug definitivo, que pode sair diferente da prévia quando já existe
- * outra categoria com nome parecido.
- */
-async function criar() {
-  if (!podeCriar.value || salvando.value) return
+function hexDaCor(cor: BadgeCor): string {
+  return CORES_SELO.find(c => c.valor === cor)?.hex ?? '#0055A4'
+}
 
-  if (nova.destaqueNoMenu && topoCheio.value) {
+function limparFormulario() {
+  Object.assign(form, {
+    nome: '',
+    icone: 'fas fa-newspaper',
+    cor: 'blue' as BadgeCor,
+    descricao: '',
+    destaqueNoMenu: !topoCheio.value,
+  })
+  editando.value = null
+}
+
+function abrirCriacao() {
+  if (abrindo.value && !editando.value) {
+    abrindo.value = false
+    limparFormulario()
+    return
+  }
+  limparFormulario()
+  form.destaqueNoMenu = !topoCheio.value
+  abrindo.value = true
+}
+
+function abrirEdicao(categoria: Categoria) {
+  editando.value = categoria
+  Object.assign(form, {
+    nome: categoria.nome,
+    icone: categoria.icone,
+    cor: categoria.cor,
+    descricao: categoria.descricao ?? '',
+    destaqueNoMenu: categoria.destaqueNoMenu,
+  })
+  abrindo.value = true
+}
+
+function cancelarFormulario() {
+  abrindo.value = false
+  limparFormulario()
+}
+
+/**
+ * Cria ou atualiza a categoria e recarrega a taxonomia.
+ *
+ * O slug não é editável depois de criado: mudar o endereço quebraria links
+ * antigos e matérias já indexadas. Nome, ícone, cor e destaque sim.
+ */
+async function salvar() {
+  if (!podeSalvar.value || salvando.value) return
+
+  const ligandoDestaque = form.destaqueNoMenu
+    && (!editando.value || !editando.value.destaqueNoMenu)
+
+  if (ligandoDestaque && topoCheio.value) {
     avisar.alerta(
       `A barra do topo já tem ${MAX_CATEGORIAS_NO_TOPO} categorias.`,
       'Desmarque “Mostrar na barra” ou tire outra do topo — o restante aparece em “Mais”.',
@@ -68,26 +120,41 @@ async function criar() {
     return
   }
 
-  const nome = nova.nome.trim()
+  const nome = form.nome.trim()
   salvando.value = true
 
   try {
-    await $fetch('/api/taxonomia/categorias', { method: 'POST', body: { ...nova } })
-    await portal.carregarTaxonomia(true)
+    if (editando.value?.id) {
+      await $fetch(`/api/taxonomia/categorias/${editando.value.id}`, {
+        method: 'PUT',
+        body: {
+          nome,
+          icone: form.icone,
+          cor: form.cor,
+          descricao: form.descricao.trim(),
+          destaqueNoMenu: form.destaqueNoMenu,
+        },
+      })
+      await portal.carregarTaxonomia(true)
+      avisar.sucesso(`Categoria “${nome}” atualizada.`, 'A barra e os selos do site já usam os novos dados.')
+    }
+    else {
+      await $fetch('/api/taxonomia/categorias', {
+        method: 'POST',
+        body: { ...form, nome, descricao: form.descricao.trim() },
+      })
+      await portal.carregarTaxonomia(true)
+      avisar.sucesso(`Categoria “${nome}” criada.`, `Já aparece no site em /categoria/${slugPrevisto.value}.`)
+    }
 
-    Object.assign(nova, {
-      nome: '',
-      icone: 'fas fa-newspaper',
-      cor: 'blue',
-      descricao: '',
-      destaqueNoMenu: !topoCheio.value,
-    })
-    abrindo.value = false
-
-    avisar.sucesso(`Categoria “${nome}” criada.`, `Já aparece no site em /categoria/${slugPrevisto.value}.`)
+    cancelarFormulario()
   }
   catch (e: unknown) {
-    avisar.erro(e, 'Não foi possível criar a categoria.', 'O formulário continua preenchido.')
+    avisar.erro(
+      e,
+      editando.value ? 'Não foi possível salvar a categoria.' : 'Não foi possível criar a categoria.',
+      'O formulário continua preenchido.',
+    )
   }
   finally {
     salvando.value = false
@@ -97,16 +164,6 @@ async function criar() {
 /** Categorias com o interruptor em movimento — trava só a linha, não a tabela. */
 const alternando = ref<string[]>([])
 
-/**
- * Liga ou desliga o destaque de uma categoria na barra do topo.
- *
- * A troca é escrita na API e a taxonomia é recarregada: a mesma store alimenta
- * a barra do site e esta tabela, então o menu do portal muda junto, sem
- * recarregar a página.
- *
- * A última editoria em destaque não pode sair — a barra de categorias ficaria
- * só com "Todos", e o site perderia a navegação por editoria inteira.
- */
 async function alternarDestaque(categoria: Categoria) {
   const id = categoria.id
   if (!id || alternando.value.includes(id)) return
@@ -138,6 +195,8 @@ async function alternarDestaque(categoria: Categoria) {
     })
     await portal.carregarTaxonomia(true)
 
+    if (editando.value?.id === id) form.destaqueNoMenu = passaASerDestaque
+
     avisar.sucesso(
       passaASerDestaque
         ? `“${categoria.nome}” agora aparece no topo do site.`
@@ -155,19 +214,12 @@ async function alternarDestaque(categoria: Categoria) {
   }
 }
 
-/**
- * Remove a categoria.
- *
- * A API recusa enquanto houver conteúdo classificado nela — e essa recusa vem
- * com o motivo escrito, que `avisar.erro` mostra no lugar do texto genérico.
- * Isso é um alerta, não uma falha do sistema: quem clicou precisa mover as
- * matérias antes.
- */
 async function remover(categoria: Categoria) {
   const temConteudo = (categoria.totalPosts ?? 0) > 0
 
   try {
     await $fetch(`/api/taxonomia/categorias/${categoria.id}`, { method: 'DELETE' })
+    if (editando.value?.id === categoria.id) cancelarFormulario()
     await portal.carregarTaxonomia(true)
 
     avisar.sucesso(
@@ -205,14 +257,34 @@ async function remover(categoria: Categoria) {
       <CardHeader>
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <CardTitle class="text-base">Nova categoria</CardTitle>
+            <CardTitle class="text-base">{{ tituloFormulario }}</CardTitle>
             <CardDescription>
-              Vira uma seção do site em <code>/categoria/&lt;slug&gt;</code> e uma opção no formulário de matéria.
+              <template v-if="editando">
+                Nome, ícone, cor do selo e destaque. O endereço
+                <code>/categoria/{{ editando.slug }}</code> permanece o mesmo.
+              </template>
+              <template v-else>
+                Vira uma seção do site em <code>/categoria/&lt;slug&gt;</code> e uma opção no formulário de matéria.
+              </template>
             </CardDescription>
           </div>
-          <Button size="sm" :variant="abrindo ? 'ghost' : 'default'" @click="abrindo = !abrindo">
-            <PlusIcon class="size-4" /> {{ abrindo ? 'Cancelar' : 'Criar categoria' }}
-          </Button>
+          <div class="flex gap-2">
+            <Button
+              v-if="abrindo"
+              size="sm"
+              variant="ghost"
+              @click="cancelarFormulario()"
+            >
+              <XIcon class="size-4" /> Cancelar
+            </Button>
+            <Button
+              v-else
+              size="sm"
+              @click="abrirCriacao()"
+            >
+              <PlusIcon class="size-4" /> Criar categoria
+            </Button>
+          </div>
         </div>
       </CardHeader>
 
@@ -220,14 +292,14 @@ async function remover(categoria: Categoria) {
         <div class="grid gap-4 sm:grid-cols-2">
           <div class="grid gap-2">
             <Label for="c-nome">Nome</Label>
-            <Input id="c-nome" v-model="nova.nome" placeholder="Ex.: Educação" />
-            <p v-if="slugPrevisto" class="text-xs text-muted-foreground">
+            <Input id="c-nome" v-model="form.nome" placeholder="Ex.: Educação" />
+            <p v-if="!editando && slugPrevisto" class="text-xs text-muted-foreground">
               Endereço: <code>/categoria/{{ slugPrevisto }}</code>
             </p>
           </div>
           <div class="grid gap-2">
             <Label for="c-desc">Descrição</Label>
-            <Input id="c-desc" v-model="nova.descricao" placeholder="Uma linha sobre o que entra aqui." />
+            <Input id="c-desc" v-model="form.descricao" placeholder="Uma linha sobre o que entra aqui." />
           </div>
         </div>
 
@@ -239,11 +311,11 @@ async function remover(categoria: Categoria) {
               :key="icone.valor"
               type="button"
               class="flex size-9 items-center justify-center rounded-md border text-sm transition"
-              :class="nova.icone === icone.valor
+              :class="form.icone === icone.valor
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-input hover:bg-muted'"
               :title="icone.rotulo"
-              @click="nova.icone = icone.valor"
+              @click="form.icone = icone.valor"
             >
               <i :class="icone.valor" />
             </button>
@@ -252,41 +324,63 @@ async function remover(categoria: Categoria) {
 
         <div class="grid gap-2">
           <Label>Cor do selo</Label>
-          <div class="flex flex-wrap gap-1.5">
+          <p class="text-xs text-muted-foreground">
+            Cor da etiqueta de editoria nas matérias (capa, cards e página da notícia).
+          </p>
+          <div class="flex flex-wrap items-center gap-2">
             <button
-              v-for="cor in CORES"
-              :key="cor"
+              v-for="cor in CORES_SELO"
+              :key="cor.valor"
               type="button"
-              class="rounded-md border px-3 py-1.5 text-xs font-semibold capitalize transition"
-              :class="nova.cor === cor ? 'border-primary ring-2 ring-primary/30' : 'border-input hover:bg-muted'"
-              @click="nova.cor = cor"
+              class="flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition"
+              :class="form.cor === cor.valor
+                ? 'border-primary ring-2 ring-primary/30'
+                : 'border-input hover:bg-muted'"
+              :title="cor.rotulo"
+              @click="form.cor = cor.valor"
             >
-              {{ cor }}
+              <span
+                class="size-4 shrink-0 rounded-full border border-black/10"
+                :style="{ background: cor.hex }"
+              />
+              {{ cor.rotulo }}
             </button>
           </div>
+          <!-- Prévia do selo como aparece no portal -->
+          <span
+            class="mt-1 inline-flex w-fit items-center gap-1.5 rounded px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wide text-white"
+            :style="{ background: hexDaCor(form.cor) }"
+          >
+            <i :class="form.icone" />
+            {{ form.nome.trim() || 'Prévia do selo' }}
+          </span>
         </div>
 
-        <label class="flex items-center gap-2 text-sm" :class="{ 'opacity-60': topoCheio && !nova.destaqueNoMenu }">
+        <label
+          class="flex items-center gap-2 text-sm"
+          :class="{ 'opacity-60': topoCheio && !form.destaqueNoMenu && !(editando?.destaqueNoMenu) }"
+        >
           <Checkbox
-            :model-value="nova.destaqueNoMenu"
-            :disabled="topoCheio && !nova.destaqueNoMenu"
-            @update:model-value="nova.destaqueNoMenu = !!$event"
+            :model-value="form.destaqueNoMenu"
+            :disabled="topoCheio && !form.destaqueNoMenu && !(editando?.destaqueNoMenu)"
+            @update:model-value="form.destaqueNoMenu = !!$event"
           />
           Mostrar na barra de categorias do topo do site
           <span class="text-xs text-muted-foreground">
             ({{ portal.categoriasDoMenu.length }}/{{ MAX_CATEGORIAS_NO_TOPO }})
           </span>
         </label>
-        <p v-if="topoCheio" class="text-xs text-muted-foreground">
-          A barra já está cheia. Novas categorias entram em “Mais” até você liberar uma vaga no topo.
+        <p v-if="topoCheio && !form.destaqueNoMenu" class="text-xs text-muted-foreground">
+          A barra já está cheia. Esta categoria fica em “Mais” até você liberar uma vaga no topo.
         </p>
       </CardContent>
 
       <CardFooter v-if="abrindo">
-        <Button :disabled="salvando || !podeCriar" @click="criar()">
+        <Button :disabled="salvando || !podeSalvar" @click="salvar()">
           <LoaderCircleIcon v-if="salvando" class="size-4 animate-spin" />
+          <SaveIcon v-else-if="editando" class="size-4" />
           <PlusIcon v-else class="size-4" />
-          Criar categoria
+          {{ editando ? 'Salvar alterações' : 'Criar categoria' }}
         </Button>
       </CardFooter>
     </Card>
@@ -297,14 +391,19 @@ async function remover(categoria: Categoria) {
           <TableHeader>
             <TableRow>
               <TableHead>Categoria</TableHead>
+              <TableHead>Selo</TableHead>
               <TableHead>Endereço</TableHead>
               <TableHead>No topo (máx. {{ MAX_CATEGORIAS_NO_TOPO }})</TableHead>
               <TableHead class="text-right">Conteúdos</TableHead>
-              <TableHead class="w-20 text-right">Ações</TableHead>
+              <TableHead class="w-28 text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow v-for="categoria in portal.categorias" :key="categoria.slug">
+            <TableRow
+              v-for="categoria in portal.categorias"
+              :key="categoria.slug"
+              :class="{ 'bg-muted/40': editando?.id === categoria.id }"
+            >
               <TableCell>
                 <div class="flex items-center gap-2 font-medium">
                   <i :class="categoria.icone" class="text-muted-foreground" />
@@ -313,6 +412,15 @@ async function remover(categoria: Categoria) {
                 <div v-if="categoria.descricao" class="text-xs text-muted-foreground">
                   {{ categoria.descricao }}
                 </div>
+              </TableCell>
+              <TableCell>
+                <span
+                  class="inline-flex items-center gap-1.5 rounded px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide text-white"
+                  :style="{ background: hexDaCor(categoria.cor) }"
+                >
+                  <i :class="categoria.icone" />
+                  {{ categoria.nome }}
+                </span>
               </TableCell>
               <TableCell class="text-xs text-muted-foreground">/categoria/{{ categoria.slug }}</TableCell>
               <TableCell>
@@ -330,31 +438,41 @@ async function remover(categoria: Categoria) {
               </TableCell>
               <TableCell class="text-right tabular-nums">{{ categoria.totalPosts ?? 0 }}</TableCell>
               <TableCell class="text-right">
-                <AlertDialog>
-                  <AlertDialogTrigger as-child>
-                    <Button variant="ghost" size="sm" title="Remover categoria">
-                      <Trash2Icon class="size-4 text-destructive" />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Remover a categoria “{{ categoria.nome }}”?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        <template v-if="categoria.totalPosts">
-                          Ela ainda tem {{ categoria.totalPosts }} conteúdo(s). Mova essas matérias para
-                          outra categoria antes — a remoção será recusada enquanto houver conteúdo aqui.
-                        </template>
-                        <template v-else>
-                          A seção <code>/categoria/{{ categoria.slug }}</code> deixa de existir no site.
-                        </template>
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction @click="remover(categoria)">Remover</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <div class="flex justify-end gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    title="Editar categoria"
+                    @click="abrirEdicao(categoria)"
+                  >
+                    <PencilIcon class="size-4" />
+                  </Button>
+                  <AlertDialog>
+                    <AlertDialogTrigger as-child>
+                      <Button variant="ghost" size="sm" title="Remover categoria">
+                        <Trash2Icon class="size-4 text-destructive" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Remover a categoria “{{ categoria.nome }}”?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          <template v-if="categoria.totalPosts">
+                            Ela ainda tem {{ categoria.totalPosts }} conteúdo(s). Mova essas matérias para
+                            outra categoria antes — a remoção será recusada enquanto houver conteúdo aqui.
+                          </template>
+                          <template v-else>
+                            A seção <code>/categoria/{{ categoria.slug }}</code> deixa de existir no site.
+                          </template>
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                        <AlertDialogAction @click="remover(categoria)">Remover</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
               </TableCell>
             </TableRow>
           </TableBody>

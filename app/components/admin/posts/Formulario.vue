@@ -41,7 +41,7 @@ function estadoInicial(): CamposFormulario {
 const form = reactive<CamposFormulario>(estadoInicial())
 const novaTag = ref('')
 const fotos = ref<PostImagem[]>([...(props.post?.imagens ?? [])])
-/** O bloco de fotos guarda a fila do que foi escolhido antes de a matéria existir. */
+/** O bloco da capa guarda o arquivo escolhido antes de a matéria existir. */
 const blocoFotos = ref<{ enviarPendentes: (postId: string) => Promise<void> } | null>(null)
 const slugManual = ref(!!props.post)
 const dataPublicacao = ref(paraInputDataHora(form.publicadoEm))
@@ -93,8 +93,8 @@ function removerTag(tag: string) {
  * quem acabou de clicar.
  *
  * Só há redirecionamento na criação: depois de existir um id, a matéria ganha a
- * própria URL de edição — e é neste ponto que as fotos escolhidas antes de ela
- * existir finalmente têm onde ser anexadas.
+ * própria URL de edição — e é neste ponto que a capa escolhida antes de ela
+ * existir finalmente tem onde ser anexada.
  */
 async function salvar(publicar = false) {
   if (!form.titulo.trim()) {
@@ -138,8 +138,8 @@ async function salvar(publicar = false) {
     avisar.sucesso(criando ? 'Conteúdo criado.' : 'Alterações salvas.', 'Continua como rascunho, fora do ar.')
   }
 
-  // As fotos escolhidas antes de existir a matéria só têm onde ser anexadas
-  // agora — e sobem antes da navegação para já aparecerem na tela de edição.
+  // A capa escolhida antes de existir a matéria só tem onde ser anexada
+  // agora — e sobe antes da navegação para já aparecer na tela de edição.
   if (criando) {
     await blocoFotos.value?.enviarPendentes(salvo.id)
     await navigateTo(`/admin/posts/${salvo.id}`)
@@ -214,6 +214,19 @@ const previa = computed<Post>(() => ({
           </div>
 
           <div class="grid gap-2">
+            <Label for="url-youtube">Vídeo do YouTube (opcional)</Label>
+            <Input
+              id="url-youtube"
+              v-model="form.urlYoutube"
+              type="url"
+              placeholder="https://www.youtube.com/watch?v=… ou https://youtu.be/…"
+            />
+            <p class="text-xs text-muted-foreground">
+              Cole o link de compartilhar. O player aparece acima do texto na página da matéria.
+            </p>
+          </div>
+
+          <div class="grid gap-2">
             <div class="flex items-center justify-between">
               <Label for="conteudo">Texto</Label>
               <span class="text-xs text-muted-foreground">
@@ -229,23 +242,10 @@ const previa = computed<Post>(() => ({
               </template>
             </p>
           </div>
-
-          <div class="grid gap-2">
-            <Label for="url-youtube">Vídeo do YouTube (opcional)</Label>
-            <Input
-              id="url-youtube"
-              v-model="form.urlYoutube"
-              type="url"
-              placeholder="https://www.youtube.com/watch?v=… ou https://youtu.be/…"
-            />
-            <p class="text-xs text-muted-foreground">
-              Cole o link de compartilhar. O player aparece abaixo do texto na página da matéria.
-            </p>
-          </div>
         </CardContent>
       </Card>
 
-      <!-- Fotos: a capa é decisão de pauta, não acabamento do fim. -->
+      <!-- Capa: decisão de pauta, com corte 16:9 no envio. -->
       <AdminPostsFotos
         ref="blocoFotos"
         v-model:fotos="fotos"

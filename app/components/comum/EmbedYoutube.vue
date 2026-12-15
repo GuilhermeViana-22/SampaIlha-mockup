@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Player do YouTube embutido abaixo do texto da matéria.
+ * Player do YouTube embutido acima do texto da matéria.
  *
  * Só renderiza quando a API devolveu `urlEmbedYoutube` válido — link vazio
  * ou inválido fica sem moldura, sem erro na página.
