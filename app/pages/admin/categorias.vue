@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { LoaderCircleIcon, PlusIcon, TagsIcon, Trash2Icon } from '@lucide/vue'
 import type { BadgeCor, Categoria } from '#shared/types/content'
-import { ICONES } from '#shared/utils/taxonomia'
+import { ICONES, MAX_CATEGORIAS_NO_TOPO } from '#shared/utils/taxonomia'
 
 definePageMeta({
   layout: 'admin',
@@ -23,6 +23,8 @@ await portal.carregarTaxonomia()
 
 const abrindo = ref(false)
 const salvando = ref(false)
+const topoCheio = computed(() => portal.categoriasDoMenu.length >= MAX_CATEGORIAS_NO_TOPO)
+
 const nova = reactive({
   nome: '',
   icone: 'fas fa-newspaper',
@@ -34,6 +36,11 @@ const nova = reactive({
 const CORES: BadgeCor[] = ['blue', 'cyan', 'red', 'green', 'purple', 'gold', 'gray']
 
 const podeCriar = computed(() => nova.nome.trim().length >= 2)
+
+/** Com a barra cheia, a nova categoria nasce fora do topo (cai em “Mais”). */
+watch(abrindo, (aberto) => {
+  if (aberto) nova.destaqueNoMenu = !topoCheio.value
+})
 
 /** Prévia do slug: é o que vai virar /categoria/<slug> no site. */
 const slugPrevisto = computed(() =>
@@ -53,6 +60,14 @@ const slugPrevisto = computed(() =>
 async function criar() {
   if (!podeCriar.value || salvando.value) return
 
+  if (nova.destaqueNoMenu && topoCheio.value) {
+    avisar.alerta(
+      `A barra do topo já tem ${MAX_CATEGORIAS_NO_TOPO} categorias.`,
+      'Desmarque “Mostrar na barra” ou tire outra do topo — o restante aparece em “Mais”.',
+    )
+    return
+  }
+
   const nome = nova.nome.trim()
   salvando.value = true
 
@@ -60,7 +75,13 @@ async function criar() {
     await $fetch('/api/taxonomia/categorias', { method: 'POST', body: { ...nova } })
     await portal.carregarTaxonomia(true)
 
-    Object.assign(nova, { nome: '', icone: 'fas fa-newspaper', cor: 'blue', descricao: '', destaqueNoMenu: true })
+    Object.assign(nova, {
+      nome: '',
+      icone: 'fas fa-newspaper',
+      cor: 'blue',
+      descricao: '',
+      destaqueNoMenu: !topoCheio.value,
+    })
     abrindo.value = false
 
     avisar.sucesso(`Categoria “${nome}” criada.`, `Já aparece no site em /categoria/${slugPrevisto.value}.`)
@@ -96,6 +117,14 @@ async function alternarDestaque(categoria: Categoria) {
     avisar.alerta(
       'Esta é a única categoria no topo.',
       'Coloque outra em destaque antes de tirar esta — senão a barra do site fica vazia.',
+    )
+    return
+  }
+
+  if (passaASerDestaque && topoCheio.value) {
+    avisar.alerta(
+      `No máximo ${MAX_CATEGORIAS_NO_TOPO} categorias no topo.`,
+      'Tire uma do topo primeiro. As demais continuam acessíveis em “Mais” na barra do site.',
     )
     return
   }
@@ -237,10 +266,20 @@ async function remover(categoria: Categoria) {
           </div>
         </div>
 
-        <label class="flex items-center gap-2 text-sm">
-          <Checkbox :model-value="nova.destaqueNoMenu" @update:model-value="nova.destaqueNoMenu = !!$event" />
+        <label class="flex items-center gap-2 text-sm" :class="{ 'opacity-60': topoCheio && !nova.destaqueNoMenu }">
+          <Checkbox
+            :model-value="nova.destaqueNoMenu"
+            :disabled="topoCheio && !nova.destaqueNoMenu"
+            @update:model-value="nova.destaqueNoMenu = !!$event"
+          />
           Mostrar na barra de categorias do topo do site
+          <span class="text-xs text-muted-foreground">
+            ({{ portal.categoriasDoMenu.length }}/{{ MAX_CATEGORIAS_NO_TOPO }})
+          </span>
         </label>
+        <p v-if="topoCheio" class="text-xs text-muted-foreground">
+          A barra já está cheia. Novas categorias entram em “Mais” até você liberar uma vaga no topo.
+        </p>
       </CardContent>
 
       <CardFooter v-if="abrindo">
@@ -259,7 +298,7 @@ async function remover(categoria: Categoria) {
             <TableRow>
               <TableHead>Categoria</TableHead>
               <TableHead>Endereço</TableHead>
-              <TableHead>No topo</TableHead>
+              <TableHead>No topo (máx. {{ MAX_CATEGORIAS_NO_TOPO }})</TableHead>
               <TableHead class="text-right">Conteúdos</TableHead>
               <TableHead class="w-20 text-right">Ações</TableHead>
             </TableRow>

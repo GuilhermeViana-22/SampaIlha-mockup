@@ -5,6 +5,14 @@
  * (`/categories` e `/regions`) através da store `portal`.
  */
 
+/**
+ * Quantas editorias cabem “no topo” da barra azul.
+ *
+ * Acima disso a barra estoura numa linha só e os rótulos somem para o lado.
+ * O restante fica no menu “Mais” (e o painel/API recusam o 9º destaque).
+ */
+export const MAX_CATEGORIAS_NO_TOPO = 8
+
 /** Rótulos legíveis dos tipos de conteúdo (notícia, dica, informação). */
 export const TIPOS_CONTEUDO = [
   { valor: 'noticia', rotulo: 'Notícia', plural: 'Notícias', icone: 'fas fa-newspaper', descricao: 'Matérias jornalísticas do portal.' },

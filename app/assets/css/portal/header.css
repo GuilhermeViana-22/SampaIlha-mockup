@@ -128,17 +128,43 @@
   .btn-subscribe:disabled { opacity: .5; cursor: not-allowed; }
 
   /* ── CATEGORY NAV ── */
-  /* A rolagem vive no `__inner` para que a faixa possa desenhar as sombras
-     de borda por cima — sinal de que a lista continua fora da tela. */
-  .cat-nav { background: var(--azul); position: relative; }
-  .cat-nav__inner {
-    max-width: 1280px; margin: 0 auto; padding: 0 24px; display: flex;
-    overflow-x: auto; scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity; scroll-padding-inline: 24px;
+  /* Desktop: uma linha (máx. 8 + “Mais”). Mobile: trilho com sombra/setas. */
+  .cat-nav {
+    background: var(--azul);
+    position: relative;
+    display: flex;
+    align-items: stretch;
   }
-  .cat-nav__inner::-webkit-scrollbar { display: none; }
-  .cat-nav .cat-link { scroll-snap-align: start; }
+  .cat-nav__inner {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    overflow-x: visible;
+  }
+  .cat-nav__seta {
+    display: none;
+    flex: 0 0 auto;
+    align-self: center;
+    width: 30px; height: 30px;
+    margin: 0 6px;
+    border: 1.5px solid rgba(255,255,255,.35);
+    border-radius: 50%;
+    background: transparent;
+    color: rgba(255,255,255,.85);
+    cursor: pointer;
+    font-size: .7rem;
+    align-items: center;
+    justify-content: center;
+    transition: background .2s, border-color .2s, opacity .2s;
+    z-index: 2;
+  }
+  .cat-nav__seta:hover { background: rgba(255,255,255,.15); border-color: #fff; color: #fff; }
+
   .cat-nav::before,
   .cat-nav::after {
     content: ''; position: absolute; top: 0; bottom: 0; width: 40px;
@@ -148,6 +174,7 @@
   .cat-nav::after { right: 0; background: linear-gradient(to left, var(--azul), transparent); }
   .cat-nav--antes::before { opacity: 1; }
   .cat-nav--depois::after { opacity: 1; }
+
   .cat-link {
     color: rgba(255,255,255,.75);
     font-size: .8rem; font-weight: 600;
@@ -156,8 +183,62 @@
     transition: color .2s, background .2s;
     white-space: nowrap;
     display: flex; align-items: center; gap: 6px;
+    background: transparent; border: 0; font-family: inherit; cursor: pointer;
   }
-  .cat-link:hover, .cat-link.active { color: #fff; background: rgba(255,255,255,.12); }
+  .cat-link:hover, .cat-link.active,
+  .cat-mais--ativo > .cat-link { color: #fff; background: rgba(255,255,255,.12); }
+
+  /* “Mais”: dropdown com as editorias fora do topo. */
+  .cat-mais { position: relative; display: flex; align-items: stretch; }
+  .cat-mais__seta { font-size: .55rem; opacity: .8; transition: transform .2s; }
+  .cat-mais--aberto .cat-mais__seta { transform: rotate(180deg); }
+  .cat-mais__menu {
+    position: absolute; top: calc(100% + 2px); right: 0;
+    min-width: 220px;
+    background: var(--branco);
+    border-radius: 10px;
+    box-shadow: var(--sombra-lg);
+    padding: 8px;
+    opacity: 0; visibility: hidden; transform: translateY(6px);
+    transition: opacity .18s, transform .18s, visibility .18s;
+    z-index: 220;
+  }
+  .cat-mais--aberto .cat-mais__menu,
+  .cat-mais:hover .cat-mais__menu,
+  .cat-mais:focus-within .cat-mais__menu {
+    opacity: 1; visibility: visible; transform: translateY(0);
+  }
+  .cat-mais__item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 7px;
+    font-size: .85rem; font-weight: 500; color: var(--escuro);
+    text-transform: none; letter-spacing: 0;
+    transition: background .15s, color .15s;
+  }
+  .cat-mais__item i { width: 16px; color: var(--azul); font-size: .85rem; }
+  .cat-mais__item:hover,
+  .cat-mais__item.active { background: var(--azul-leve); color: var(--azul); }
+
+  @media (max-width: 1024px) {
+    .cat-nav__inner {
+      overflow-x: auto;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x proximity;
+      scroll-padding-inline: 16px;
+      padding: 0 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .cat-nav__inner::-webkit-scrollbar { display: none; }
+    .cat-nav .cat-link,
+    .cat-nav .cat-mais { flex: 0 0 auto; scroll-snap-align: start; }
+
+    @media (hover: hover) and (pointer: fine) {
+      .cat-nav__seta { display: flex; opacity: 0; pointer-events: none; }
+      .cat-nav--antes .cat-nav__seta--antes,
+      .cat-nav--depois .cat-nav__seta--depois { opacity: 1; pointer-events: auto; }
+    }
+  }
 
 
   /* ── MENU MOBILE ── */
